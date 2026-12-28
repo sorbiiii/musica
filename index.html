@@ -2,19 +2,21 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Puntina</title>
+<link rel="manifest" href="site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Puntina">
 <style>
 /* Misure prese dagli screenshot: iPhone 393×852 pt */
 :root{color-scheme:dark;--r:#fa2d48;--g:#8e8e93;--c:#1c1c1e;--l:#2c2c2e;--su:env(safe-area-inset-top,0px);--giu:env(safe-area-inset-bottom,0px);--fondo:max(calc(var(--giu) - 13px),12px)}
-*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-body{position:fixed;inset:0;background:#000;color:#fff;font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
-main{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:max(var(--su),12px) 20px calc(var(--fondo) + 130px);max-width:500px;margin:auto;scrollbar-width:none}
+html,body{touch-action:pan-x pan-y}
+body{min-height:100vh;overflow-x:clip;background:#000;color:#fff;font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+main{padding:max(var(--su),12px) 20px calc(var(--fondo) + 130px);max-width:500px;margin:auto}
 body::before{content:"";position:fixed;inset:0 0 auto;height:var(--su);background:linear-gradient(#000 60%,#0000);z-index:2}
 button,input{font:inherit;color:inherit;border:0;background:none;padding:0}
 input{-webkit-user-select:text;user-select:text}
@@ -28,7 +30,7 @@ h1{flex:1;min-width:0;font-size:34px;line-height:44px;font-weight:800;letter-spa
 .pillola{display:flex;width:113px;height:43px;background:var(--c);border:1px solid #ffffff1f;border-radius:22px}
 .pillola button{flex:1;display:grid;place-items:center}
 .pillola svg{width:25px;height:25px}
-.scheda{display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:100%;height:442px;padding:20px 16px;margin:11px 0 18px;border-radius:24px;background:radial-gradient(#000 35%,#1d1d1f);border:1px solid var(--l);text-align:center}
+.scheda{display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:100%;height:min(442px,52svh);min-height:300px;padding:20px 16px;margin:11px 0 18px;border-radius:24px;background:radial-gradient(#000 35%,#1d1d1f);border:1px solid var(--l);text-align:center}
 .scheda b{font-size:26px;line-height:32px}
 .scheda strong{font-size:66px;letter-spacing:-.05em}
 .scheda small{font-size:15px;font-weight:700}
@@ -233,9 +235,8 @@ function risultati(){
   }
   return recenti.length?recenti.map(r=>riga("cerca",r,`data-recente="${esc(r)}"`)).join(""):vuoto("cerca","Nessuna ricerca recente","Le ricerche recenti verranno visualizzate qui");
 }
-// Blocca zoom a due dita e doppio tocco anche in Safari
-for(const t of["gesturestart","gesturechange","dblclick"])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
-document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+// iOS Safari ignora user-scalable=no: si blocca il pizzico (il doppio tocco è già bloccato da touch-action)
+["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
 const voce=window.SpeechRecognition||window.webkitSpeechRecognition;
 function cerca(){
   const campo=`<div class="campo"><div>${ico("cerca")}<input id="q" type="search" enterkeyhint="search" placeholder="Artisti, brani, album e molto altro" aria-label="Cerca">${voce?`<button data-a="voce" aria-label="Cerca con la voce">${ico("mic")}</button>`:""}</div>${cercando?`<button id="chiudi" data-a="chiudi" aria-label="Chiudi ricerca">${ico("x")}</button>`:""}</div>`;
@@ -331,7 +332,7 @@ vista.addEventListener("focusin",e=>{if(e.target.id==="q"&&!cercando){cercando=t
 vista.addEventListener("input",e=>{if(e.target.id==="q")$("esiti").innerHTML=risultati()});
 
 document.querySelector("nav").innerHTML=[["home","Home"],["radio","Radio"],["libreria","Libreria"],["cerca","Cerca"]].map(([k,t])=>`<button data-scheda="${k}">${ico(k)}${t}</button>`).join("");
-tutti("nav button").forEach(n=>n.onclick=()=>{scheda=n.dataset.scheda;pagina=selezione=null;cercando=false;disegna();vista.scrollTo(0,0)});
+tutti("nav button").forEach(n=>n.onclick=()=>{scheda=n.dataset.scheda;pagina=selezione=null;cercando=false;disegna();scrollTo(0,0)});
 tutti("[data-i]").forEach(x=>x.innerHTML=ico(x.dataset.i));
 tutti(".play").forEach(x=>x.onclick=alterna);
 tutti(".dopo").forEach(x=>x.onclick=()=>salto(1));
