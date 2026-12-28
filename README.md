@@ -16,3 +16,6 @@ Lettore musicale in un solo file, senza installazioni.
 ```
 
 I file in `musica/` sono pubblici: carica solo brani che puoi distribuire.
+
+## Musica online
+Cerca > Online usa l'API di Audius (serve la connessione). Chiave facoltativa: costante CHIAVE in index.html.
