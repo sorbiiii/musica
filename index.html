@@ -156,13 +156,21 @@ const archivio=m=>db.transaction("brani",m).objectStore("brani");
 async function tag(file){
   const t={};
   try{
-    const a=new Uint8Array(await file.slice(0,262144).arrayBuffer());
+    const a=new Uint8Array(await file.slice(0,Math.min(5e6,10+new Uint8Array(await file.slice(6,10).arrayBuffer()).reduce((s,x)=>s*128+x,0))).arrayBuffer());
     if(String.fromCharCode(...a.slice(0,3))!=="ID3"||a[3]<3)return t;
     for(let i=10;i+10<a.length&&a[i];){
       const n=String.fromCharCode(...a.slice(i,i+4));
       const l=a.slice(i+4,i+8).reduce((s,x)=>s*(a[3]===4?128:256)+x,0);
       const k={TIT2:"titolo",TPE1:"artista",TALB:"album"}[n];
       if(k)t[k]=new TextDecoder(["latin1","utf-16","utf-16be","utf-8"][a[i+10]]).decode(a.slice(i+11,i+10+l)).replace(/\0/g,"").trim();
+      if(n==="APIC"){
+        const c=a.subarray(i+10,i+10+l);
+        let p=c.indexOf(0,1);
+        const tipo=String.fromCharCode(...c.subarray(1,p));
+        p+=2;
+        if(c[0]===1||c[0]===2){while(p+1<c.length&&(c[p]||c[p+1]))p+=2;p+=2}else p=c.indexOf(0,p)+1;
+        t.img=new Blob([c.slice(p)],{type:tipo.includes("/")?tipo:"image/jpeg"});
+      }
       i+=10+l;
     }
   }catch(e){}
@@ -171,16 +179,16 @@ async function tag(file){
 async function prepara(b){
   const t=b.file?await tag(b.file):{};
   const nome=b.titolo.split(" - ");
-  return{...b,titolo:t.titolo||(nome.length>1?nome.slice(1).join(" - "):b.titolo),
+  return{...b,img:t.img,cover:t.img?URL.createObjectURL(t.img):"",titolo:t.titolo||(nome.length>1?nome.slice(1).join(" - "):b.titolo),
     artista:b.artista||t.artista||(nome.length>1?nome[0]:"Artista sconosciuto"),album:b.album||t.album||"Album sconosciuto"};
 }
 
 const riga=(icona,testo,dati,sotto="")=>`<button class="riga" ${dati}>${ico(icona)}<span>${esc(testo)}${sotto}</span>${ico("freccia")}</button>`;
 let mostrati=[];
-const copertina=b=>b?.cover?` style="background:url('${esc(encodeURI(decodeURI(b.cover)).replace(/'/g,"%27"))}') center/cover"`:"";
+const copertina=b=>b?.cover?` style="background:url('${esc(b.cover.replace(/['\\\s]/g,encodeURIComponent).replace(/'/g,"%27"))}') center/cover"`:"";
 function elenco(lista){
   mostrati=lista;
-  return lista.map((b,i)=>`<button class="riga${b===corrente?" attivo":""}" data-brano="${i}"><div class="cop"${copertina(b)}>${b.cover?"":ico(selezione?.has(chiave(b))?"scaricati":"nota")}</div><span>${esc(b.titolo)}<small>${esc(b.artista)}</small></span></button>`).join("");
+  return lista.map((b,i)=>`<button class="riga${b===corrente?" attivo":""}" data-brano="${i}"><div class="cop"${copertina(b)}>${b.cover?"":ico(selezione?.has(chiave(b))?"scaricati":"nota")}</div><span>${esc(b.titolo)}<small>${esc(b.artista)}${b.fonte&&b.fonte!=="Radio"?" · "+b.fonte:""}</small></span></button>`).join("");
 }
 const vuoto=(i,t,s)=>`<div class="vuoto">${ico(i)}<b>${t}</b>${s}</div>`;
 const testata=(t,extra="")=>`<header><h1>${esc(t)}</h1>${extra}<button id="avatar" aria-label="Cambia foto profilo">P</button></header>`;
@@ -204,30 +212,66 @@ function libreria(){
 // Audius: brani interi in streaming. La chiave è facoltativa (api.audius.co/plans); non inserire mai il Bearer Token.
 const AUDIUS="https://api.audius.co/v1",CHIAVE="";
 const parametri="app_name=puntina"+(CHIAVE?"&api_key="+CHIAVE:"");
+// Chiave gratuita di Jamendo (devportal.jamendo.com): vuota = fonte spenta
+const JAMENDO="";
 const trovati=new Map(),noti=new Map();
-let attesa;
-function chiediAudius(q){
+let attesa,stazioni=null;
+const json=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw r.status;return await r.json()}finally{clearTimeout(t)}};
+const uno=(id,dati)=>{if(!noti.has(id))noti.set(id,{album:dati.fonte,...dati});return noti.get(id)};
+const testo=v=>String(Array.isArray(v)?v[0]:v||"");
+const fonti=[
+  async q=>(await json(`${AUDIUS}/tracks/search?query=${encodeURIComponent(q)}&limit=50&${parametri}`)).data
+    .filter(t=>t.is_streamable!==false&&!t.is_stream_gated).map(t=>uno("a"+t.id,{titolo:t.title,artista:t.user?.name||"Artista sconosciuto",fonte:"Audius",
+      url:`${AUDIUS}/tracks/${encodeURIComponent(t.id)}/stream?${parametri}`,cover:t.artwork?.["480x480"]||t.artwork?.["150x150"]})),
+  // Internet Archive: solo netlabel (licenze libere) e concerti autorizzati (etree)
+  async q=>{
+    const parole=q.replace(/[^\p{L}\p{N} ]/gu," ").trim();if(!parole)return[];
+    const cerca=`(${parole}) AND mediatype:(audio OR etree) AND collection:(netlabels OR etree)`;
+    const docs=(await json(`https://archive.org/advancedsearch.php?q=${encodeURIComponent(cerca)}&fl[]=identifier&sort[]=downloads+desc&rows=6&output=json`)).response.docs;
+    const dischi=await Promise.allSettled(docs.map(async d=>{
+      const id=encodeURIComponent(d.identifier),m=await json("https://archive.org/metadata/"+id);
+      return m.files.filter(f=>/\.mp3$/i.test(f.name)&&f.private!=="true").slice(0,8).map(f=>uno("i"+id+f.name,{titolo:testo(f.title)||f.name.replace(/\.mp3$/i,""),
+        artista:testo(f.creator||f.artist||m.metadata.creator)||"Artista sconosciuto",fonte:"Internet Archive",
+        url:`https://archive.org/download/${id}/${f.name.split("/").map(encodeURIComponent).join("/")}`,cover:"https://archive.org/services/img/"+id}));
+    }));
+    return dischi.flatMap(x=>x.value||[]);
+  },
+  ...(JAMENDO?[async q=>(await json(`https://api.jamendo.com/v3.0/tracks/?client_id=${JAMENDO}&format=json&limit=50&search=${encodeURIComponent(q)}`)).results
+    .map(t=>uno("j"+t.id,{titolo:t.name,artista:t.artist_name,fonte:"Jamendo",url:t.audio,cover:t.image}))]:[])
+];
+// Alterna le fonti e aggiorna i risultati man mano che arrivano
+function chiediOnline(q){
   clearTimeout(attesa);
-  attesa=setTimeout(async()=>{
-    try{
-      const r=await fetch(`${AUDIUS}/tracks/search?query=${encodeURIComponent(q)}&${parametri}`);
-      if(!r.ok)throw r.status;
-      trovati.set(q,(await r.json()).data.filter(t=>t.is_streamable!==false&&!t.is_stream_gated).map(t=>{
-        if(!noti.has(t.id))noti.set(t.id,{titolo:t.title,artista:t.user?.name||"Artista sconosciuto",album:"Audius",
-          url:`${AUDIUS}/tracks/${encodeURIComponent(t.id)}/stream?${parametri}`,cover:t.artwork?.["150x150"]});
-        return noti.get(t.id);
-      }));
-    }catch(e){trovati.set(q,"errore")}
-    if($("q")?.value.trim().toLowerCase()===q&&!solo)$("esiti").innerHTML=risultati();
-  },350);
+  attesa=setTimeout(()=>{
+    const parti=fonti.map(()=>[]),stato={lista:[],mancano:fonti.length,errori:0};
+    trovati.set(q,stato);
+    fonti.forEach(async(f,n)=>{
+      try{parti[n]=await f(q)}catch(e){stato.errori++}
+      stato.mancano--;
+      const max=Math.max(...parti.map(p=>p.length));
+      stato.lista=Array.from({length:max},(_,i)=>parti.map(p=>p[i])).flat().filter(Boolean);
+      if($("q")?.value.trim().toLowerCase()===q&&!solo)$("esiti").innerHTML=risultati();
+    });
+  },400);
+}
+async function caricaRadio(){
+  stazioni=[];
+  try{
+    const d=await json("https://de1.api.radio-browser.info/json/stations/search?countrycode=IT&hidebroken=true&is_https=true&order=clickcount&reverse=true&limit=40");
+    stazioni=d.filter(x=>x.url_resolved?.startsWith("https:")).map(x=>uno("r"+x.stationuuid,{titolo:x.name.trim(),artista:"Radio in diretta",fonte:"Radio",
+      url:x.url_resolved,cover:x.favicon?.startsWith("https:")?x.favicon:""}));
+  }catch(e){stazioni=null;return}
+  if(scheda==="radio")disegna();
 }
 function risultati(){
   const q=$("q").value.trim().toLowerCase();
   if(q&&!solo){
-    const l=trovati.get(q);
-    if(l==="errore"){trovati.delete(q);return vuoto("cerca","Audius non risponde","Controlla la connessione e riscrivi il titolo.")}
-    if(!l){chiediAudius(q);return vuoto("cerca","Cerco…","Sto cercando su Audius.")}
-    return elenco(l)||vuoto("cerca","Nessun risultato","Prova con un altro nome.");
+    const x=trovati.get(q);
+    if(!x){chiediOnline(q);return vuoto("cerca","Cerco…","Sto cercando in tutte le fonti.")}
+    if(x.lista.length)return elenco(x.lista);
+    if(x.mancano)return vuoto("cerca","Cerco…","Sto cercando in tutte le fonti.");
+    if(x.errori){trovati.delete(q);return vuoto("cerca","Qualche fonte non risponde","Controlla la connessione e riscrivi il titolo.")}
+    return vuoto("cerca","Nessun risultato","Prova con un altro nome.");
   }
   if(q){
     const l=brani.filter(b=>`${b.titolo} ${b.artista} ${b.album}`.toLowerCase().includes(q));
@@ -245,8 +289,9 @@ function cerca(){
 }
 function disegna(){
   vista.innerHTML=scheda==="home"?testata("Home")+`<button class="scheda" data-a="aggiungi"><b>Musica solo per te.<br>La tua.</b><strong>puntina</strong><small>Aggiungi musica</small></button><button class="scheda blu" data-a="mix"><b>Tutti i tuoi brani, mescolati.</b><strong>puntina</strong><small>Avvia il mix</small></button>`
-    :scheda==="radio"?testata("Radio")+`<button class="scheda blu" data-a="mix"><b>La tua radio</b><strong>puntina</strong><small>Ascolta in ordine casuale</small></button>`
+    :scheda==="radio"?testata("Radio")+`<button class="scheda blu" data-a="mix"><b>La tua radio</b><strong>puntina</strong><small>Ascolta in ordine casuale</small></button>${stazioni?.length?elenco(stazioni):""}`
     :scheda==="libreria"?libreria():cerca();
+  if(scheda==="radio"&&!stazioni)caricaRadio();
   if(cercando&&scheda==="cerca")$("esiti").innerHTML=risultati();
   const f=leggi("foto",null);
   if(f&&$("avatar")){$("avatar").style.backgroundImage=`url(${f})`;$("avatar").textContent=""}
@@ -254,6 +299,23 @@ function disegna(){
   tutti("nav button").forEach(n=>n.toggleAttribute("aria-current",n.dataset.scheda===scheda));
 }
 
+let predefinita;
+function copertinaBase(){
+  if(predefinita)return predefinita;
+  const c=document.createElement("canvas"),x=c.getContext("2d");c.width=c.height=512;
+  x.fillStyle="#fa2d48";x.fillRect(0,0,512,512);
+  x.fillStyle="#fff";x.font="800 110px -apple-system,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText("puntina",256,256);
+  return predefinita=c.toDataURL("image/png");
+}
+async function annuncia(b){
+  if(!("mediaSession" in navigator)||!b)return;
+  const manda=src=>{if(b===corrente)navigator.mediaSession.metadata=new MediaMetadata({title:b.titolo,artist:b.artista,album:b.album||"",artwork:[{src,sizes:"512x512"}]})};
+  if(b.img&&!b.schermo)try{
+    const img=await createImageBitmap(b.img),c=document.createElement("canvas");c.width=c.height=512;
+    c.getContext("2d").drawImage(img,0,0,512,512);b.schermo=c.toDataURL("image/jpeg",.85);
+  }catch(e){}
+  manda(b.schermo||(!b.img&&b.cover)||copertinaBase());
+}
 function suona(b){
   if(!b)return;
   corrente=b;
@@ -264,7 +326,7 @@ function suona(b){
   $("titolo").textContent=$("adesso").textContent=b.titolo;
   $("artista").textContent=b.artista;
   tutti("#apri .cop,dialog .cop").forEach(c=>{c.style.background=b.cover?`url("${b.cover}") center/cover`:"";c.innerHTML=b.cover?"":ico("nota")});
-  if("mediaSession" in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:b.titolo,artist:b.artista,album:b.album});
+  annuncia(b);
   if(cercando&&scheda==="cerca")$("esiti").innerHTML=risultati();else disegna();
 }
 const salto=d=>{
@@ -341,13 +403,17 @@ $("apri").onclick=()=>$("lettore").showModal();
 $("giu").onclick=()=>$("lettore").close();
 tutti(".modo").forEach(x=>x.onclick=()=>x.ariaPressed=x.ariaPressed!=="true");
 const icone=()=>tutti(".play").forEach(x=>{x.innerHTML=ico(audio.paused?"play":"pausa");x.ariaLabel=audio.paused?"Riproduci":"Pausa"});
-audio.onplay=audio.onpause=icone;
+audio.onplay=audio.onpause=()=>{icone();if("mediaSession" in navigator)navigator.mediaSession.playbackState=audio.paused?"paused":"playing"};
+audio.onplaying=()=>annuncia(corrente);
+const posizione=()=>{try{if(isFinite(audio.duration))navigator.mediaSession.setPositionState({duration:audio.duration,position:audio.currentTime,playbackRate:audio.playbackRate})}catch(e){}};
+audio.onseeked=audio.ondurationchange=posizione;
 audio.onerror=()=>{if(corrente)$("adesso").textContent="Impossibile riprodurre il brano"};
 audio.onended=()=>{if($("ripeti").ariaPressed==="true"){audio.currentTime=0;audio.play()}else salto(1)};
 const tempo=s=>isFinite(s)?Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0"):"0:00";
 audio.ontimeupdate=audio.onloadedmetadata=()=>{$("ora").textContent=tempo(audio.currentTime);$("fine").textContent=tempo(audio.duration);$("pos").value=audio.currentTime/audio.duration*1000||0};
 $("pos").oninput=e=>{if(audio.duration)audio.currentTime=e.target.value/1000*audio.duration};
-if("mediaSession" in navigator){navigator.mediaSession.setActionHandler("previoustrack",indietro);navigator.mediaSession.setActionHandler("nexttrack",()=>salto(1))}
+if("mediaSession" in navigator){navigator.mediaSession.setActionHandler("previoustrack",indietro);navigator.mediaSession.setActionHandler("nexttrack",()=>salto(1));
+for(const[n,f]of[["play",()=>audio.play()],["pause",()=>audio.pause()],["seekto",e=>{audio.currentTime=e.seekTime}]])try{navigator.mediaSession.setActionHandler(n,f)}catch(e){}}
 
 $("file").onchange=async e=>{
   for(const file of e.target.files){

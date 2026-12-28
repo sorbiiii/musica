@@ -19,3 +19,6 @@ I file in `musica/` sono pubblici: carica solo brani che puoi distribuire.
 
 ## Musica online
 Cerca > Online usa l'API di Audius (serve la connessione). Chiave facoltativa: costante CHIAVE in index.html.
+
+## Fonti online
+Audius, Internet Archive (netlabel e concerti autorizzati), radio italiane da Radio Browser. Jamendo: inserisci il Client ID nella costante JAMENDO.
