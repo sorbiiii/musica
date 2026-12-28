@@ -2,76 +2,103 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Puntina</title>
 <style>
-:root{color-scheme:dark;--r:#fa2d48;--g:#8e8e93;--c:#1c1c1e;--l:#2c2c2e}
-*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-body{background:#000;color:#fff;font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
-main{max-width:30rem;margin:auto;padding:calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 170px)}
-button,input{font:inherit;color:inherit;border:0;background:none}
+/* Misure prese dagli screenshot: iPhone 393×852 pt */
+:root{color-scheme:dark;--r:#fa2d48;--g:#8e8e93;--c:#1c1c1e;--l:#2c2c2e;--su:env(safe-area-inset-top,0px);--giu:env(safe-area-inset-bottom,0px);--fondo:max(calc(var(--giu) - 13px),12px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;background:#000;color:#fff;font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+main{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:max(var(--su),12px) 20px calc(var(--fondo) + 130px);max-width:500px;margin:auto;scrollbar-width:none}
+body::before{content:"";position:fixed;inset:0 0 auto;height:var(--su);background:linear-gradient(#000 60%,#0000);z-index:2}
+button,input{font:inherit;color:inherit;border:0;background:none;padding:0}
+input{-webkit-user-select:text;user-select:text}
 button,label{cursor:pointer}
 [hidden]{display:none!important}
-svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .pieno{fill:currentColor}
-header{display:flex;align-items:center;gap:12px;margin-bottom:16px;min-height:52px}
-h1{flex:1;font-size:34px;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere}
-#avatar{width:52px;height:52px;border-radius:50%;background:var(--l) center/cover;display:grid;place-items:center;font-weight:700;flex:none}
-.pillola,.vetro{background:rgba(40,40,42,.72);backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8);border:1px solid #ffffff1f;border-radius:40px}
-.pillola{display:flex;padding:0 6px}
-.pillola button{padding:12px 16px}
-.scheda{display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:100%;min-height:58vh;padding:30px 20px;margin-bottom:20px;border-radius:28px;background:radial-gradient(#111,#222);border:1px solid var(--l);text-align:center}
-.scheda b{font-size:30px;line-height:1.25}
-.scheda strong{font-size:56px;letter-spacing:-.05em}
-.scheda.blu{min-height:40vh;background:linear-gradient(#10214a,#05070f)}
-.riga{display:flex;align-items:center;gap:18px;width:100%;text-align:left;min-height:62px}
-.riga>svg:first-child{color:var(--r);width:30px}
-.riga span{flex:1;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;border-bottom:1px solid var(--l);overflow-wrap:anywhere;padding:8px 0}
-.riga small{color:var(--g);font-size:14px}
-.riga>svg:last-child{color:#555;width:18px}
+header{display:flex;align-items:center;gap:13px;height:44px;margin-bottom:10px}
+h1{flex:1;min-width:0;font-size:34px;line-height:44px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#avatar{width:43px;height:43px;margin-right:-4px;border-radius:50%;background:var(--l) center/cover;display:grid;place-items:center;font-weight:700;flex:none}
+.pillola{display:flex;width:113px;height:43px;background:var(--c);border:1px solid #ffffff1f;border-radius:22px}
+.pillola button{flex:1;display:grid;place-items:center}
+.pillola svg{width:25px;height:25px}
+.scheda{display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:100%;height:442px;padding:20px 16px;margin:11px 0 18px;border-radius:24px;background:radial-gradient(#000 35%,#1d1d1f);border:1px solid var(--l);text-align:center}
+.scheda b{font-size:26px;line-height:32px}
+.scheda strong{font-size:66px;letter-spacing:-.05em}
+.scheda small{font-size:15px;font-weight:700}
+.scheda.blu{background:linear-gradient(#10214a,#05070f 70%);margin-top:0}
+.promo{position:relative;height:398px;margin:17px 0 14px;border-radius:18px;overflow:hidden;background:var(--c);text-align:center}
+.promo strong{display:grid;place-items:center;height:221px;background:radial-gradient(#000 40%,#1a1a1c);font-size:62px;letter-spacing:-.05em}
+.promo b{display:block;font-size:20px;line-height:25px;margin:16px 16px 0}
+.promo p{font-size:12px;font-weight:600;line-height:14px;margin:6px 16px 0}
+.promo .prova{display:block;margin:17px auto 0;width:132px;height:28px;border-radius:14px;background:var(--r);font-size:13px;font-weight:700}
+.promo .link{display:block;margin:10px auto 0;color:var(--r);font-size:12px;font-weight:600}
+.promo .via{position:absolute;top:12px;right:12px;width:14px;height:14px;color:var(--g)}
+.promo .via svg{width:14px;height:14px}
+.riga{display:flex;align-items:center;width:100%;text-align:left;min-height:52px}
+.riga>svg:first-child{color:var(--r);width:22px;margin-right:17px}
+.riga span{flex:1;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;border-bottom:1px solid var(--l);overflow-wrap:anywhere;padding:4px 30px 4px 0;margin-right:-4px}
+.riga small{color:var(--g);font-size:13px}
+.riga>svg:last-child{color:#555;width:16px;height:16px;margin-left:-22px}
 .riga.attivo span{color:var(--r)}
-.cop{width:48px;height:48px;border-radius:8px;background:var(--l);color:var(--g);display:grid;place-items:center;flex:none}
+.cop{width:44px;height:44px;margin-right:12px;border-radius:7px;background:var(--l);color:var(--g);display:grid;place-items:center;flex:none}
+button.riga[data-brano] span{padding-right:0}
+button.riga[data-brano]>svg:last-child{margin:0}
 .azioni{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
-.azioni button,.rosso{background:var(--c);color:var(--r);border-radius:30px;padding:10px 18px;font-weight:600}
-.vuoto{text-align:center;color:var(--g);padding:18vh 10px}
-.vuoto svg{width:80px;height:80px}
-.vuoto b{display:block;color:#fff;font-size:22px;margin:16px 0 4px}
-.campo{display:flex;gap:10px;margin-bottom:14px}
-.campo div{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:var(--c);border-radius:30px;padding:0 16px;height:48px;color:var(--g)}
-#q{flex:1;min-width:0;color:#fff;outline:0;caret-color:var(--r)}
-#chiudi{width:48px;height:48px;border-radius:50%;background:var(--c);display:grid;place-items:center}
-.segmenti{display:flex;background:var(--c);border-radius:30px;padding:4px;margin-bottom:10px}
-.segmenti button{flex:1;padding:6px;border-radius:30px;font-weight:600}
+.azioni button{background:var(--c);color:var(--r);border-radius:18px;padding:7px 14px;font-size:15px;font-weight:600}
+.vuoto{text-align:center;color:var(--g);font-size:18px;line-height:23px;padding:126px 30px 0}
+.vuoto svg{width:40px;height:40px;stroke-width:2.8}
+.vuoto b{display:block;color:#fff;font-size:18px;margin:21px 0 6px}
+.campo{display:flex;gap:11px}
+.campo>div{flex:1;min-width:0;display:flex;align-items:center;gap:9px;height:40px;padding:0 13px;border-radius:20px;background:var(--c);color:var(--g)}
+.campo svg{width:19px;height:19px}
+#q{flex:1;min-width:0;width:0;font-size:17px;color:#fff;outline:0;caret-color:var(--r);-webkit-appearance:none}
+#q::-webkit-search-cancel-button{display:none}
+#chiudi{width:40px;height:40px;border-radius:50%;background:var(--c);display:grid;place-items:center}
+.campo #chiudi svg{width:22px;height:22px}
+.segmenti{display:flex;height:36px;margin-top:11px;padding:3px;border-radius:18px;background:var(--c)}
+.segmenti button{flex:1;border-radius:15px;font-size:15px;font-weight:600}
 .segmenti [aria-pressed=true]{background:#000}
-.griglia{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.griglia button{aspect-ratio:16/9;border-radius:18px;display:flex;align-items:flex-end;padding:14px;font-weight:700;text-align:left}
-footer{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:30rem;margin:auto;padding:0 24px;display:grid;gap:10px}
-#mini{display:flex;align-items:center;padding:8px 14px 8px 20px;gap:8px}
-#apri{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;font-weight:600;font-size:15px}
+.griglia{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.griglia button{height:96px;border-radius:14px;display:flex;align-items:flex-end;padding:13px 12px;font-weight:700;text-align:left}
+footer{position:fixed;left:0;right:0;bottom:var(--fondo);max-width:500px;margin:auto;padding:0 21px;display:grid;gap:9px;z-index:3}
+.vetro{background:rgba(38,38,40,.6);backdrop-filter:blur(14px) saturate(1.8);-webkit-backdrop-filter:blur(14px) saturate(1.8);border:1px solid #ffffff1f;box-shadow:inset 0 1px 1px #ffffff1a,0 8px 24px #0006;border-radius:32px}
+#mini{display:flex;align-items:center;height:48px;padding:0 9px 0 15px}
+#apri{flex:1;min-width:0;display:flex;align-items:center;text-align:left;font-weight:600;font-size:14px}
 #apri span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#apri .cop{width:38px;height:38px}
-#mini>button:not(#apri){padding:6px}
-nav{display:grid;grid-template-columns:repeat(4,1fr);padding:4px}
-nav button{display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:600;padding:7px 0 5px;border-radius:40px}
-nav svg{width:30px;height:30px}
-nav [aria-current]{background:#0007;color:var(--r)}
-dialog{width:100%;height:100%;max-width:30rem;max-height:none;margin:auto;border:0;background:#161618;color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 32px calc(env(safe-area-inset-bottom) + 24px)}
+#apri .cop{width:30px;height:30px;margin-right:8px;border-radius:6px}
+#apri svg{width:18px;height:18px}
+#mini>button:not(#apri){width:43px;height:44px;display:grid;place-items:center}
+#mini .dopo{color:#777}
+nav{display:grid;grid-template-columns:repeat(4,1fr);height:61px;padding:3px 11px}
+nav button{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;line-height:13px;font-weight:600}
+nav svg{width:27px;height:27px}
+nav [aria-current]{color:var(--r)}
+nav [aria-current]::before{content:"";position:absolute;inset:0 -7px;border-radius:27px;background:#0008;z-index:-1}
+body.tastiera footer{display:none}
+dialog{width:100%;height:100%;max-width:500px;max-height:none;margin:auto;border:0;background:#161618;color:#fff;padding:calc(var(--su) + 12px) 32px calc(var(--giu) + 24px)}
 dialog[open]{display:flex;flex-direction:column;justify-content:space-between;gap:16px}
 #giu{align-self:center;width:80px;height:24px}
 #giu::after{content:"";display:block;width:40px;height:5px;margin:auto;border-radius:3px;background:#666}
-dialog .cop{width:100%;height:auto;aspect-ratio:1;max-height:45vh;border-radius:14px}
+dialog .cop{width:100%;height:auto;aspect-ratio:1;max-height:45vh;margin:0;border-radius:14px}
 dialog .cop svg{width:90px;height:90px}
 #titolo{font-size:22px;font-weight:700;overflow-wrap:anywhere}
 #artista{color:var(--g)}
-input[type=range]{width:100%;accent-color:#fff}
+input[type=range]{width:100%;accent-color:#fff;touch-action:none}
 .tempi,.comandi{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--g)}
 .comandi{color:#fff;justify-content:space-around}
 .comandi svg{width:40px;height:40px}
-.comandi [aria-pressed] svg{width:26px;height:26px}
-[aria-pressed=true].modo{color:var(--r)}
+.comandi .modo svg{width:26px;height:26px}
+.modo[aria-pressed=true]{color:var(--r)}
+@media(prefers-reduced-transparency:reduce){.vetro{background:var(--c);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media(prefers-contrast:more){.vetro{background:#000;border-color:#fff}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -98,7 +125,7 @@ input[type=range]{width:100%;accent-color:#fff}
 const P={
 home:'<path class="pieno" d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',
 radio:'<circle class="pieno" cx="12" cy="12" r="2"/><path d="M8 16a6 6 0 010-8M16 8a6 6 0 010 8M5 19a10 10 0 010-14M19 5a10 10 0 010 14"/>',
-libreria:'<path d="M6 3h12M5 6h14"/><rect x="3" y="9" width="18" height="12" rx="3"/>',
+libreria:'<path d="M7 3h10M5 6.500h14"/><rect class="pieno" x="3" y="9.500" width="18" height="12" rx="3"/><path style="stroke:#1c1c1e;stroke-width:1.6" d="M11 18v-5l4-1"/><circle style="fill:#1c1c1e;stroke:none" cx="10" cy="18" r="1.8"/>',
 cerca:'<circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/>',
 nota:'<path d="M10 17V5l8-2v3l-8 2"/><circle class="pieno" cx="7" cy="17" r="3"/>',
 play:'<path class="pieno" d="M7 4l13 8-13 8z"/>',pausa:'<path stroke-width="5" d="M8 5v14M16 5v14"/>',
@@ -107,7 +134,7 @@ caso:'<path d="M3 7h4l10 10h4M3 17h4L17 7h4M18 4l3 3-3 3M18 14l3 3-3 3"/>',ripet
 playlist:'<path d="M3 6h8M3 11h8M3 16h5M15 17V5l6 2"/><circle class="pieno" cx="13" cy="17" r="2"/>',
 artisti:'<circle cx="16" cy="8" r="4"/><path d="M13 11l-9 9M9 15l3 3"/>',
 scaricati:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M8 13l4 4 4-4"/>',
-nuova:'<path d="M3 13h18M3 19h18M12 7h9M6 3v8M2 7h8"/>',scegli:'<circle cx="6" cy="7" r="3"/><circle cx="6" cy="17" r="3"/><path d="M13 7h8M13 17h8"/>',
+nuova:'<path d="M3 13h18M3 19h18M13 7h8"/><circle class="pieno" cx="7" cy="6" r="5"/><path style="stroke:#1c1c1e;stroke-width:1.6" d="M7 3.500v5M4.500 6h5"/>',scegli:'<circle cx="6" cy="7" r="3"/><circle cx="6" cy="17" r="3"/><path d="M13 7h8M13 17h8"/>',
 freccia:'<path d="M9 5l7 7-7 7"/>',dietro:'<path d="M15 5l-7 7 7 7"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>'
 };
 const $=id=>document.getElementById(id),tutti=s=>document.querySelectorAll(s);
@@ -157,7 +184,7 @@ const testata=(t,extra="")=>`<header><h1>${esc(t)}</h1>${extra}<button id="avata
 
 function libreria(){
   const comandi=`<div class="pillola"><button data-a="nuova" aria-label="Nuova playlist">${ico("nuova")}</button><button data-a="scegli" aria-label="Seleziona brani">${ico("scegli")}</button></div>`;
-  if(!pagina)return testata("Libreria",comandi)+[["playlist","Playlist"],["artisti","Artisti"],["libreria","Album"],["nota","Brani"],["scaricati","Scaricati"]].map(([i,t])=>riga(i,t,`data-pagina="${t}"`)).join("")+`<p style="margin-top:24px"><button class="rosso" data-a="aggiungi">Aggiungi musica</button></p>`;
+  if(!pagina)return testata("Libreria",comandi)+[["playlist","Playlist"],["artisti","Artisti"],["libreria","Album"],["nota","Brani"],["scaricati","Scaricati"]].map(([i,t])=>riga(i,t,`data-pagina="${t}"`)).join("");
   const{tipo,nome}=pagina;
   let corpo,lista;
   if(tipo==="Playlist")corpo=playlist.map((p,i)=>riga("playlist",p.nome,`data-lista="${i}"`)).join("")||vuoto("playlist","Nessuna playlist","Creane una con il pulsante in alto.");
@@ -179,19 +206,23 @@ function risultati(){
   }
   return recenti.length?recenti.map(r=>riga("cerca",r,`data-recente="${esc(r)}"`)).join(""):vuoto("cerca","Nessuna ricerca recente","Le ricerche recenti verranno visualizzate qui");
 }
+// Blocca zoom a due dita e doppio tocco anche in Safari
+for(const t of["gesturestart","gesturechange","dblclick"])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 const voce=window.SpeechRecognition||window.webkitSpeechRecognition;
 function cerca(){
-  const campo=`<div class="campo"><div>${ico("cerca")}<input id="q" type="search" enterkeyhint="search" placeholder="Artisti, brani, album" aria-label="Cerca">${voce?`<button data-a="voce" aria-label="Cerca con la voce">${ico("mic")}</button>`:""}</div>${cercando?`<button id="chiudi" data-a="chiudi" aria-label="Chiudi ricerca">${ico("x")}</button>`:""}</div>`;
+  const campo=`<div class="campo"><div>${ico("cerca")}<input id="q" type="search" enterkeyhint="search" placeholder="Artisti, brani, album e molto altro" aria-label="Cerca">${voce?`<button data-a="voce" aria-label="Cerca con la voce">${ico("mic")}</button>`:""}</div>${cercando?`<button id="chiudi" data-a="chiudi" aria-label="Chiudi ricerca">${ico("x")}</button>`:""}</div>`;
   if(cercando)return campo+`<div class="segmenti"><button data-a="ogni" aria-pressed="${!solo}">Tutto</button><button data-a="locali" aria-pressed="${solo}">Scaricati</button></div><div id="esiti"></div>`;
-  return testata("Cerca")+campo+`<div class="griglia">${[["Brani","#00bd74"],["Artisti","#ff0645"],["Album","#f25a8a"],["Playlist","#5b86e8"]].map(([t,c])=>`<button style="background:${c}" data-vai="${t}">${t}</button>`).join("")}</div>`;
+  return testata("Cerca")+campo+(leggi("senzapromo",false)?`<div style="height:17px"></div>`:`<div class="promo"><strong>puntina</strong><button class="via" data-a="nascondi" aria-label="Chiudi riquadro">${ico("x")}</button><b>Porta la tua musica<br>sempre con te</b><p>Aggiungi i file dal telefono e ascoltali qui.</p><button class="prova" data-a="aggiungi">Aggiungi musica</button><button class="link" data-a="mix">Avvia il mix</button></div>`)+`<div class="griglia">${[["Brani","#00bd74"],["Artisti","#ff0645"],["Album","#f25a8a"],["Playlist","#5b86e8"],["Scaricati","#8a8420"],["Album","#00a86b"]].map(([t,c])=>`<button style="background:${c}" data-vai="${t}">${t}</button>`).join("")}</div>`;
 }
 function disegna(){
-  vista.innerHTML=scheda==="home"?testata("Home")+`<button class="scheda" data-a="aggiungi"><b>Musica solo per te.<br>La tua.</b><strong>puntina</strong><b style="font-size:17px">Aggiungi musica</b></button><button class="scheda blu" data-a="mix"><b>Tutti i tuoi brani, mescolati.</b><b style="font-size:17px">Avvia il mix</b></button>`
-    :scheda==="radio"?testata("Radio")+`<button class="scheda blu" data-a="mix"><b>La tua radio</b><strong>puntina</strong><b style="font-size:17px">Ascolta in ordine casuale</b></button>`
+  vista.innerHTML=scheda==="home"?testata("Home")+`<button class="scheda" data-a="aggiungi"><b>Musica solo per te.<br>La tua.</b><strong>puntina</strong><small>Aggiungi musica</small></button><button class="scheda blu" data-a="mix"><b>Tutti i tuoi brani, mescolati.</b><strong>puntina</strong><small>Avvia il mix</small></button>`
+    :scheda==="radio"?testata("Radio")+`<button class="scheda blu" data-a="mix"><b>La tua radio</b><strong>puntina</strong><small>Ascolta in ordine casuale</small></button>`
     :scheda==="libreria"?libreria():cerca();
   if(cercando&&scheda==="cerca")$("esiti").innerHTML=risultati();
   const f=leggi("foto",null);
   if(f&&$("avatar")){$("avatar").style.backgroundImage=`url(${f})`;$("avatar").textContent=""}
+  document.body.classList.toggle("tastiera",cercando&&scheda==="cerca");
   tutti("nav button").forEach(n=>n.toggleAttribute("aria-current",n.dataset.scheda===scheda));
 }
 
@@ -245,6 +276,7 @@ const azioni={
     }
     selezione=null;
   },
+  nascondi:()=>scrivi("senzapromo",true),
   chiudi:()=>cercando=false,ogni:()=>solo=false,locali:()=>solo=true,
   voce:()=>{const r=new voce;r.lang="it-IT";r.onresult=e=>{cercando=true;disegna();$("q").value=e.results[0][0].transcript;$("esiti").innerHTML=risultati()};r.start()}
 };
@@ -271,7 +303,7 @@ vista.addEventListener("focusin",e=>{if(e.target.id==="q"&&!cercando){cercando=t
 vista.addEventListener("input",e=>{if(e.target.id==="q")$("esiti").innerHTML=risultati()});
 
 document.querySelector("nav").innerHTML=[["home","Home"],["radio","Radio"],["libreria","Libreria"],["cerca","Cerca"]].map(([k,t])=>`<button data-scheda="${k}">${ico(k)}${t}</button>`).join("");
-tutti("nav button").forEach(n=>n.onclick=()=>{scheda=n.dataset.scheda;pagina=selezione=null;cercando=false;disegna();scrollTo(0,0)});
+tutti("nav button").forEach(n=>n.onclick=()=>{scheda=n.dataset.scheda;pagina=selezione=null;cercando=false;disegna();vista.scrollTo(0,0)});
 tutti("[data-i]").forEach(x=>x.innerHTML=ico(x.dataset.i));
 tutti(".play").forEach(x=>x.onclick=alterna);
 tutti(".dopo").forEach(x=>x.onclick=()=>salto(1));
