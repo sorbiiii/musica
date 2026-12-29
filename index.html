@@ -101,6 +101,18 @@ input[type=range]{width:100%;accent-color:#fff;touch-action:none}
 @media(prefers-reduced-transparency:reduce){.vetro{background:var(--c);backdrop-filter:none;-webkit-backdrop-filter:none}}
 @media(prefers-contrast:more){.vetro{background:#000;border-color:#fff}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+/* Titoli lunghi: una riga con i puntini, senza allargare i riquadri */
+footer{grid-template-columns:minmax(0,1fr)}
+#mini,nav,#apri{min-width:0}
+#apri{overflow:hidden}
+#adesso{flex:1;min-width:0}
+#titolo,#artista{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+dialog{overflow-x:hidden;overflow-y:auto;touch-action:none}
+dialog>*{min-width:0;max-width:100%;flex-shrink:0}
+dialog>.cop{flex-shrink:1;min-height:0}
+#giu{width:100%;height:44px;display:grid;place-items:center}
+#giu::after{content:none}
+#giu svg{width:34px;height:34px;color:#aaa}
 </style>
 </head>
 <body>
@@ -114,7 +126,7 @@ input[type=range]{width:100%;accent-color:#fff;touch-action:none}
   <nav class="vetro"></nav>
 </footer>
 <dialog id="lettore">
-  <button id="giu" aria-label="Chiudi"></button>
+  <button id="giu" type="button" aria-label="Chiudi il player" data-i="giu"></button>
   <div class="cop" data-i="nota"></div>
   <div><p id="titolo">Non in riproduzione</p><p id="artista"></p></div>
   <div><input id="pos" type="range" max="1000" value="0" aria-label="Posizione nel brano"><div class="tempi"><span id="ora">0:00</span><span id="fine">0:00</span></div></div>
@@ -131,7 +143,7 @@ libreria:'<path d="M7 3h10M5 6.500h14"/><rect class="pieno" x="3" y="9.500" widt
 cerca:'<circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/>',
 nota:'<path d="M10 17V5l8-2v3l-8 2"/><circle class="pieno" cx="7" cy="17" r="3"/>',
 play:'<path class="pieno" d="M7 4l13 8-13 8z"/>',pausa:'<path stroke-width="5" d="M8 5v14M16 5v14"/>',
-avanti:'<path class="pieno" d="M2 6l10 6-10 6zM12 6l10 6-10 6z"/>',indietro:'<path class="pieno" d="M22 6l-10 6 10 6zM12 6L2 12l10 6z"/>',
+avanti:'<path class="pieno" d="M2 6l10 6-10 6zM12 6l10 6-10 6z"/>',ingiu:'<path d="M5 9l7 6 7-6"/>',dietro:'<path class="pieno" d="M22 6l-10 6 10 6zM12 6L2 12l10 6z"/>',
 caso:'<path d="M3 7h4l10 10h4M3 17h4L17 7h4M18 4l3 3-3 3M18 14l3 3-3 3"/>',ripeti:'<path d="M5 12V9a3 3 0 013-3h11M16 3l3 3-3 3M19 12v3a3 3 0 01-3 3H5M8 21l-3-3 3-3"/>',
 playlist:'<path d="M3 6h8M3 11h8M3 16h5M15 17V5l6 2"/><circle class="pieno" cx="13" cy="17" r="2"/>',
 artisti:'<circle cx="16" cy="8" r="4"/><path d="M13 11l-9 9M9 15l3 3"/>',
@@ -401,6 +413,10 @@ tutti(".dopo").forEach(x=>x.onclick=()=>salto(1));
 $("prima").onclick=indietro;
 $("apri").onclick=()=>$("lettore").showModal();
 $("giu").onclick=()=>$("lettore").close();
+// Si chiude anche trascinando verso il basso, tranne che sulla barra del tempo
+let inizio=null;
+$("lettore").addEventListener("touchstart",e=>{inizio=e.target.id==="pos"?null:e.touches[0].clientY},{passive:true});
+$("lettore").addEventListener("touchend",e=>{if(inizio!==null&&e.changedTouches[0].clientY-inizio>80)$("lettore").close();inizio=null});
 tutti(".modo").forEach(x=>x.onclick=()=>x.ariaPressed=x.ariaPressed!=="true");
 const icone=()=>tutti(".play").forEach(x=>{x.innerHTML=ico(audio.paused?"play":"pausa");x.ariaLabel=audio.paused?"Riproduci":"Pausa"});
 audio.onplay=audio.onpause=()=>{icone();if("mediaSession" in navigator)navigator.mediaSession.playbackState=audio.paused?"paused":"playing"};
